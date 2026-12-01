@@ -77,6 +77,9 @@ Camscanner = requires-body=1,script-path=https://raw.githubusercontent.com/camt3
 #BeautyPlus
 BeautyPlus = type=http-response, pattern=https:\/\/(api\.mr\.pixocial\.com\/v1\/manual_unlock|newbeee-api\.beautyplus\.com\/api\/v1\/asset\/balance), script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/BeautyPlus.js, requires-body=true, max-size=-1, timeout=60
 
+#Moodet
+moodet_unlock = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/v1\/(product_entitlement_mapping|subscribers\/RP917Yr2QPSMUprpcZmgcS8vPF03(\/offerings)?)(\?.*)?$, script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/Moodet_camtu.js, requires-body=true, max-size=-1, timeout=60
+
 #LocketGold
 revenuecat = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/Locket_camtu.js, requires-body=true, max-size=-1, timeout=60
 deleteHeader = type=http-request, pattern=^https:\/\/(api\.revenuecat\.com|firebaseremoteconfig\.googleapis\.com)\/.+, script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/deleteHeader.js, timeout=60
@@ -95,9 +98,6 @@ Meitu = type=http-response,pattern=^https?:\/\/(h5|api)\.xiuxiu\.meitu\.com\/v\d
 
 #Duolingo
 Duolingo = type=http-response, pattern=^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/2023-05-23\/(batch|users\/[^\/?#]+)(?:[?#]|$), script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/Duolingo.js, requires-body=1, max-size=31457280, timeout=120
-
-#moodet
-moodet_debug = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/v1\/(product_entitlement_mapping|subscribers\/[^/]+\/offerings), requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/moodet_debug.js
 
 [Map Local]
 ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&oad data-type=text data="" status-code=200
