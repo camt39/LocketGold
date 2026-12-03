@@ -1,4 +1,23 @@
-// Locket_PostOverlay.js — Gắn nhãn dán ảnh PNG vào caption khi đăng (postMomentV2)
+// Locket_PostOverlay.js — Gắn nhãn dán ảnh PNG & Đổi mặt nạ Spotify (postMomentV2)
+(function () {
+  if (!$request || !$request.body) return $done({});
+  var body;
+  try { body = JSON.parse($request.body); } catch (e) { return $done({}); }
+  if (!body || !body.data || !Array.isArray(body.data.overlays)) return $done({});
+
+  // ===== 1. CẤU HÌNH MẶT NẠ SPOTIFY =====
+  // Chọn bài nhạc thật trong Locket -> bấm gửi là tự đổi sang thông tin dưới đây
+  // (vẫn giữ nguyên nhạc nghe thử & link mở sang Spotify)
+  var SPOTIFY_CUSTOM = {
+    enabled: true, // Đổi thành false khi muốn đăng tên bài hát Spotify thật
+    title: "Cẩm Tú", // Chữ đậm (thay tên bài hát)
+    artist: "camtu", // Chữ mờ bên cạnh (thay tên ca sĩ / ID)
+    image: "", // Để trống = giữ nguyên ảnh bìa mặc định của bài hát
+    bg: ["#F48FB1", "#F06292"], // Nền hồng gradient (đổi mã màu tùy ý)
+    textColor: "#FFFFFFE6"
+  };
+
+  // ===== 2. CẤU HÌNH NHÃN DÁN (GÕ TỪ KHÓA VÀO Ô TIN NHẮN) =====
 (function () {
   if (!$request || !$request.body) return $done({});
   var body;
