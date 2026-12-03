@@ -1,11 +1,11 @@
-// Locket_PostOverlay.js — Mặt nạ Spotify & Nhãn dán PNG (chuẩn cấu trúc static_content)
+// Locket_PostOverlay.js — Mặt nạ Spotify & Test tên miền firebasestorage cho nhãn dán
 (function () {
   if (!$request || !$request.body) return $done({});
   var body;
   try { body = JSON.parse($request.body); } catch (e) { return $done({}); }
   if (!body || !body.data || !Array.isArray(body.data.overlays)) return $done({});
 
-  // ===== 1. MẶT NẠ SPOTIFY (giữ nguyên ảnh bìa mặc định & link nhạc) =====
+  // ===== 1. MẶT NẠ SPOTIFY =====
   var SPOTIFY_CUSTOM = {
     enabled: true,
     title: "Cẩm Tú",
@@ -14,7 +14,7 @@
     textColor: "#FFFFFFE6"
   };
 
-  // ===== 2. NHÃN DÁN PNG (test đối chiếu tên miền GitHub vs i.scdn.co) =====
+  // ===== 2. NHÃN DÁN =====
   var PRESETS = [
     {
       ids: ["caption:sticker_hdpe", "caption:sticker_hdpe_imgurl"],
@@ -23,7 +23,7 @@
       outId: "caption:hdpe_camtu",
       bg: ["#F7C948", "#F2A93B"],
       textColor: "#1C1C1EE6",
-      icon: "https://raw.githubusercontent.com/camt39/LocketGold/main/images/icon_hdpe.png"
+      icon: "USE_UPLOADED_PHOTO" // Lấy tạm link firebasestorage của chính ảnh vừa chụp để test
     },
     {
       ids: ["caption:sticker_giang_sinh", "caption:sticker_gs_url"],
@@ -38,6 +38,7 @@
 
   var changed = false;
   var overlays = body.data.overlays;
+  var uploadedUrl = body.data.thumbnail_url || body.data.image_url || "";
 
   for (var i = 0; i < overlays.length; i++) {
     var ov = overlays[i];
@@ -63,11 +64,12 @@
       continue;
     }
 
-    // B. Nhãn dán PNG (chuẩn cấu trúc caption:word_cup)
+    // B. Nhãn dán PNG
     var t = String(ov.data.text || "").trim().toLowerCase();
     for (var j = 0; j < PRESETS.length; j++) {
       var p = PRESETS[j];
       if ((ov.overlay_id && p.ids.indexOf(ov.overlay_id) !== -1) || t === p.keyword || t === p.text.toLowerCase()) {
+        var finalIcon = (p.icon === "USE_UPLOADED_PHOTO" && uploadedUrl) ? uploadedUrl : p.icon;
         ov.overlay_id = p.outId;
         ov.overlay_type = "caption";
         ov.alt_text = p.text;
@@ -77,7 +79,7 @@
         ov.data.background = { colors: p.bg };
         ov.data.icon = {
           type: "image",
-          data: p.icon,
+          data: finalIcon,
           source: "url"
         };
         changed = true;
