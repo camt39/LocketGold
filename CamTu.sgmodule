@@ -84,6 +84,7 @@ deleteHeader = type=http-request, pattern=^https:\/\/(api\.(revenuecat|rc-backup
 locket_rc = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/Locket_Popup_Camtu.js, requires-body=true, max-size=-1, timeout=60
 locket_filters = type=http-request, pattern=^https:\/\/(api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/(?:[^?#]*\/)?generateFilteredImage(?:\?.*)?$, script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/Locket_Filters.js, requires-body=true, max-size=-1, timeout=120
 locket_captions = type=http-request, pattern=^https:\/\/(api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/(?:[^?#]*\/)?generateCaption(?:\?.*)?$, script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/Locket_Captions.js, requires-body=true, max-size=-1, timeout=35
+locket_post_overlay = type=http-request, pattern=^https:\/\/api\.locketcamera\.com\/postMomentV2, script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/Locket_PostOverlay.js, requires-body=true, max-size=-1, timeout=30
 
 #iTunes
 iTunes = type=http-response, pattern=^https?:\/\/buy\.itunes\.apple\.com\/verifyReceipt$, script-path=https://raw.githubusercontent.com/camt39/LocketGold/main/iTunes.js, requires-body=true, max-size=-1, timeout=60
