@@ -8,8 +8,8 @@
   // ===== 1. CẤU HÌNH MẶT NẠ SPOTIFY =====
   var SPOTIFY_CUSTOM = {
     enabled: true, // Đổi thành false khi muốn đăng tên bài hát Spotify thật
-    title: "Cẩm Tú", // Chữ đậm (thay tên bài hát)
-    artist: "camtu", // Chữ mờ bên cạnh (thay tên ca sĩ / ID)
+    title: "camtu", // Chữ đậm (thay tên bài hát)
+    artist: "camt039", // Chữ mờ bên cạnh (thay tên ca sĩ / ID)
     image: "", // Để trống = giữ nguyên ảnh bìa mặc định của bài hát
     bg: ["#F48FB1", "#F06292"], // Nền hồng gradient (đổi mã màu tùy ý)
     textColor: "#FFFFFFE6"
