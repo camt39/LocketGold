@@ -1,21 +1,29 @@
-// Locket_Sniff.js — Ép tải lại loạt bài gần nhất & soi cấu trúc caption nhãn dán
+// Locket_Sniff.js (v3) — Xóa sync_token & soi cấu trúc caption nhãn dán
 (function () {
-  // 1. Luồng Request: xóa sync_token & last_fetch để ép server trả lại bài cũ gần nhất
+  var BASE = "https://camtu-photobooth.nlctu9305.workers.dev";
+
+  // 1. Luồng Request: xóa mã đồng bộ cũ để ép server trả lại loạt bài gần nhất
   if (typeof $response === "undefined") {
     if (!$request || !$request.body) return $done({});
     try {
       var req = JSON.parse($request.body);
+      var beforeReq = JSON.stringify(req.data || {}).slice(0, 500);
       if (req && req.data) {
         delete req.data.sync_token;
         delete req.data.last_fetch;
         delete req.data.page_token;
-        return $done({ body: JSON.stringify(req) });
+        var outBody = JSON.stringify(req);
+        $httpClient.get(
+          { url: BASE + "/sniff-req/v3_" + encodeURIComponent(beforeReq), timeout: 5 },
+          function () { $done({ body: outBody }); }
+        );
+        return;
       }
     } catch (e) {}
     return $done({});
   }
 
-  // 2. Luồng Response: quét bài "heo" hoặc bất kỳ caption nào có icon ảnh (trừ music)
+  // 2. Luồng Response: tìm bài "heo" hoặc caption có icon ảnh (trừ music)
   if (!$response.body) return $done({});
   var raw = String($response.body);
   var found = [];
@@ -43,12 +51,11 @@
   try { walk(JSON.parse(raw)); } catch (e) {}
 
   var payload = found.length > 0
-    ? { ok: true, size: raw.length, found: found }
-    : { ok: false, size: raw.length, hasHeo: raw.toLowerCase().indexOf("heo") !== -1 };
+    ? { v: 3, ok: true, size: raw.length, found: found }
+    : { v: 3, ok: false, size: raw.length, hasHeo: raw.toLowerCase().indexOf("heo") !== -1 };
 
-  var dump = encodeURIComponent(JSON.stringify(payload).slice(0, 1400));
   $httpClient.get(
-    { url: "https://camtu-photobooth.nlctu9305.workers.dev/sniff-overlay/" + dump, timeout: 5 },
+    { url: BASE + "/sniff-overlay/" + encodeURIComponent(JSON.stringify(payload).slice(0, 1400)), timeout: 5 },
     function () { $done({}); }
   );
 })();
