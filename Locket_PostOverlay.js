@@ -1,4 +1,4 @@
-// Locket_PostOverlay.js — Mặt nạ Spotify & Nhãn dán ảnh PNG (Locket 2.75.0)
+// Locket_PostOverlay.js — Mặt nạ Spotify & Nhãn dán PNG (chuẩn cấu trúc static_content)
 (function () {
   if (!$request || !$request.body) return $done({});
   var body;
@@ -14,14 +14,14 @@
     textColor: "#FFFFFFE6"
   };
 
-  // ===== 2. DANH SÁCH NHÃN DÁN PNG =====
+  // ===== 2. NHÃN DÁN PNG (test đối chiếu tên miền GitHub vs i.scdn.co) =====
   var PRESETS = [
     {
       ids: ["caption:sticker_hdpe", "caption:sticker_hdpe_imgurl"],
       keyword: "/hdpe",
       text: "HDPE là ngon luôn",
-      dataType: "standard",
-      bg: ["#F7C948FF", "#F2A93BFF"],
+      outId: "caption:hdpe_camtu",
+      bg: ["#F7C948", "#F2A93B"],
       textColor: "#1C1C1EE6",
       icon: "https://raw.githubusercontent.com/camt39/LocketGold/main/images/icon_hdpe.png"
     },
@@ -29,10 +29,10 @@
       ids: ["caption:sticker_giang_sinh", "caption:sticker_gs_url"],
       keyword: "/noel",
       text: "Giáng Sinh",
-      dataType: "image_icon",
-      bg: ["#C81D25FF", "#E5383BFF"],
+      outId: "caption:noel_camtu",
+      bg: ["#C81D25", "#E5383B"],
       textColor: "#FFFFFFE6",
-      icon: "https://raw.githubusercontent.com/camt39/LocketGold/main/images/icon_giang_sinh.png"
+      icon: "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228"
     }
   ];
 
@@ -43,7 +43,7 @@
     var ov = overlays[i];
     if (!ov || !ov.data) continue;
 
-    // A. Xử lý mặt nạ Spotify
+    // A. Mặt nạ Spotify
     var isMusic = ov.data.type === "music" || ov.overlay_id === "caption:music";
     if (SPOTIFY_CUSTOM.enabled && isMusic) {
       var label = SPOTIFY_CUSTOM.title + " - " + SPOTIFY_CUSTOM.artist;
@@ -63,21 +63,18 @@
       continue;
     }
 
-    // B. Xử lý nhãn dán PNG (giữ nguyên max_lines Protobuf gốc)
+    // B. Nhãn dán PNG (chuẩn cấu trúc caption:word_cup)
     var t = String(ov.data.text || "").trim().toLowerCase();
     for (var j = 0; j < PRESETS.length; j++) {
       var p = PRESETS[j];
       if ((ov.overlay_id && p.ids.indexOf(ov.overlay_id) !== -1) || t === p.keyword || t === p.text.toLowerCase()) {
-        ov.overlay_id = "caption:standard";
+        ov.overlay_id = p.outId;
         ov.overlay_type = "caption";
         ov.alt_text = p.text;
-        ov.data.type = p.dataType;
+        ov.data.type = "static_content";
         ov.data.text = p.text;
         ov.data.text_color = p.textColor;
-        ov.data.background = {
-          material_blur: "ultra_thin",
-          colors: p.bg
-        };
+        ov.data.background = { colors: p.bg };
         ov.data.icon = {
           type: "image",
           data: p.icon,
