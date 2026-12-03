@@ -1,58 +1,67 @@
-// Locket_PostOverlay.js — Gắn nhãn dán ảnh PNG & Đổi mặt nạ Spotify (postMomentV2)
+// Locket_PostOverlay.js — Đổi icon PNG cho caption chọn sẵn, gõ tay & mặt nạ Spotify
 (function () {
   if (!$request || !$request.body) return $done({});
   var body;
   try { body = JSON.parse($request.body); } catch (e) { return $done({}); }
-  if (!body || !body.data || !Array.isArray(body.data.overlays)) return $done({});
+  if (!body || !body.data) return $done({});
 
-  // ===== 1. CẤU HÌNH MẶT NẠ SPOTIFY =====
+  // Ghi log cấu trúc thật ra Nhật ký Shadowrocket để kiểm tra nếu chưa đổi
+  console.log("[CamTu PostOverlay] URL: " + $request.url);
+  console.log("[CamTu PostOverlay] caption=" + JSON.stringify(body.data.caption) + " | overlays=" + JSON.stringify(body.data.overlays));
+
+  // ===== 1. MẶT NẠ SPOTIFY (giữ nguyên ảnh bìa mặc định & link nhạc) =====
   var SPOTIFY_CUSTOM = {
-    enabled: true, // Đổi thành false khi muốn đăng tên bài hát Spotify thật
-    title: "camtu", // Chữ đậm (thay tên bài hát)
-    artist: "camt039", // Chữ mờ bên cạnh (thay tên ca sĩ / ID)
-    image: "", // Để trống = giữ nguyên ảnh bìa mặc định của bài hát
-    bg: ["#F48FB1", "#F06292"], // Nền hồng gradient (đổi mã màu tùy ý)
+    enabled: true,
+    title: "camtu",
+    artist: "camt039",
+    bg: ["#F48FB1", "#F06292"],
     textColor: "#FFFFFFE6"
   };
 
-  // ===== 2. CẤU HÌNH NHÃN DÁN (GÕ TỪ KHÓA VÀO Ô TIN NHẮN) =====
-  var PRESETS = {
-    "/hdpe": {
+  // ===== 2. DANH SÁCH NHÃN DÁN PNG (khớp cả chọn sẵn lẫn gõ từ khóa) =====
+  var PRESETS = [
+    {
+      id: "caption:sticker_hdpe",
+      keyword: "/hdpe",
       text: "HDPE là ngon luôn",
       icon: "https://raw.githubusercontent.com/camt39/LocketGold/main/images/icon_hdpe.png",
       bg: ["#F7C948", "#F2A93B"],
       textColor: "#1C1C1EE6"
     },
-    "/noel": {
+    {
+      id: "caption:sticker_giang_sinh",
+      keyword: "/noel",
       text: "Giáng Sinh",
       icon: "https://raw.githubusercontent.com/camt39/LocketGold/main/images/icon_giang_sinh.png",
       bg: ["#C81D25", "#E5383B"],
       textColor: "#FFFFFFE6"
+    },
+  ];
+
+  function findPreset(ovId, text) {
+    var t = String(text || "").trim().toLowerCase();
+    for (var j = 0; j < PRESETS.length; j++) {
+      var p = PRESETS[j];
+      if (ovId && ovId === p.id) return p;
+      if (t && (t === p.keyword || t === p.text.toLowerCase())) return p;
     }
-  };
+    return null;
+  }
 
   var changed = false;
+  var overlays = Array.isArray(body.data.overlays) ? body.data.overlays : [];
 
-  for (var i = 0; i < body.data.overlays.length; i++) {
-    var ov = body.data.overlays[i];
+  // A. Kiểm tra các caption chọn sẵn hoặc Spotify nằm trong overlays
+  for (var i = 0; i < overlays.length; i++) {
+    var ov = overlays[i];
     if (!ov || !ov.data) continue;
 
-    // A. Xử lý caption Nhạc (Spotify)
-    var isMusic =
-      ov.data.type === "music" ||
-      ov.overlay_id === "caption:music";
-
+    var isMusic = ov.data.type === "music" || ov.overlay_id === "caption:music";
     if (SPOTIFY_CUSTOM.enabled && isMusic) {
       ov.data.text = SPOTIFY_CUSTOM.title + "  " + SPOTIFY_CUSTOM.artist;
       ov.data.text_color = SPOTIFY_CUSTOM.textColor;
       ov.data.background = ov.data.background || {};
       ov.data.background.colors = SPOTIFY_CUSTOM.bg;
-
-      if (SPOTIFY_CUSTOM.image) {
-        ov.data.icon = { type: "image", data: SPOTIFY_CUSTOM.image };
-      }
-
-      // Ghi đè tên bài & ca sĩ trong payload, giữ nguyên ảnh bìa gốc (nếu image trống), preview_url & spotify_url
       var pl = ov.data.payload;
       if (pl && typeof pl === "object") {
         if (typeof pl.song_title === "string") pl.song_title = SPOTIFY_CUSTOM.title;
@@ -61,29 +70,41 @@
         if (typeof pl.artist === "string") pl.artist = SPOTIFY_CUSTOM.artist;
         if (typeof pl.artist_name === "string") pl.artist_name = SPOTIFY_CUSTOM.artist;
         if (typeof pl.subtitle === "string") pl.subtitle = SPOTIFY_CUSTOM.artist;
-        if (SPOTIFY_CUSTOM.image) {
-          if (typeof pl.image_url === "string") pl.image_url = SPOTIFY_CUSTOM.image;
-          if (typeof pl.artwork_url === "string") pl.artwork_url = SPOTIFY_CUSTOM.image;
-          if (typeof pl.album_art_url === "string") pl.album_art_url = SPOTIFY_CUSTOM.image;
-        }
       }
       changed = true;
       continue;
     }
 
-    // B. Xử lý nhãn dán ảnh PNG theo từ khóa
-    if (typeof ov.data.text === "string") {
-      var key = ov.data.text.trim().toLowerCase();
-      if (PRESETS[key]) {
-        var p = PRESETS[key];
-        ov.data.type = "static_content";
-        ov.data.text = p.text;
-        ov.data.text_color = p.textColor;
-        ov.data.background = ov.data.background || {};
-        ov.data.background.colors = p.bg;
-        ov.data.icon = { type: "image", data: p.icon };
-        changed = true;
-      }
+    var matched = findPreset(ov.overlay_id, ov.data.text);
+    if (matched) {
+      ov.data.type = "static_content";
+      ov.data.text = matched.text;
+      ov.data.text_color = matched.textColor;
+      ov.data.background = ov.data.background || {};
+      ov.data.background.colors = matched.bg;
+      ov.data.icon = { type: "image", data: matched.icon };
+      changed = true;
+    }
+  }
+
+  // B. Nếu gõ từ khóa tay ở ô tin nhắn thường (body.data.caption)
+  if (!changed && typeof body.data.caption === "string") {
+    var capMatch = findPreset("", body.data.caption);
+    if (capMatch) {
+      body.data.caption = capMatch.text;
+      body.data.overlays = [{
+        overlay_id: capMatch.id,
+        overlay_type: "caption",
+        data: {
+          type: "static_content",
+          text: capMatch.text,
+          text_color: capMatch.textColor,
+          max_lines: 1,
+          background: { colors: capMatch.bg },
+          icon: { type: "image", data: capMatch.icon }
+        }
+      }];
+      changed = true;
     }
   }
 
