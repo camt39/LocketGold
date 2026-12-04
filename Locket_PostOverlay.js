@@ -7,8 +7,8 @@
 
   var SPOTIFY_CUSTOM = {
     enabled: true,
-    title: "camtu dang nghe",
-    artist: "=))",
+    title: "camtu dang nghe =))",
+    artist: ".", 
     bg: ["#F48FB1FF", "#F06292FF"],
     textColor: "#FFFFFFE6"
   };
@@ -24,9 +24,8 @@
 
     var isMusic = ov.data.type === "music" || ov.overlay_id === "caption:music";
     if (isMusic) {
-      var label = SPOTIFY_CUSTOM.title + " - " + SPOTIFY_CUSTOM.artist;
-      ov.alt_text = label;
-      ov.data.text = label;
+      ov.alt_text = SPOTIFY_CUSTOM.title;
+      ov.data.text = SPOTIFY_CUSTOM.title;
       ov.data.text_color = SPOTIFY_CUSTOM.textColor;
       ov.data.background = {
         material_blur: "ultra_thin",
