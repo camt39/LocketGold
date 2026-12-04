@@ -1,4 +1,4 @@
-// Locket_PostOverlay.js — Mặt nạ Spotify (chỉ hiện tên, ẩn artist)
+// Locket_PostOverlay.js — Mặt nạ Spotify (ẩn artist, giữ nguyên phát nhạc)
 (function () {
   if (!$request || !$request.body) return $done({});
   var body;
@@ -8,6 +8,7 @@
   var SPOTIFY_CUSTOM = {
     enabled: true,
     title: "camtu dang nghe =))",
+    artist: "\u200B", // Ký tự tàng hình để vượt kiểm tra không để trống
     bg: ["#F48FB1FF", "#F06292FF"],
     textColor: "#FFFFFFE6"
   };
@@ -33,7 +34,7 @@
       var pl = ov.data.payload;
       if (pl && typeof pl === "object") {
         pl.song_title = SPOTIFY_CUSTOM.title;
-        pl.artist = "";
+        pl.artist = SPOTIFY_CUSTOM.artist;
       }
       changed = true;
     }
