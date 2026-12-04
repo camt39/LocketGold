@@ -8,7 +8,7 @@
   var SPOTIFY_CUSTOM = {
     enabled: true,
     title: "camtu dang nghe =))",
-    artist: "\u200B", // Ký tự tàng hình để vượt kiểm tra không để trống
+    artist: ".", // Ký tự tàng hình để vượt kiểm tra không để trống
     bg: ["#F48FB1FF", "#F06292FF"],
     textColor: "#FFFFFFE6"
   };
