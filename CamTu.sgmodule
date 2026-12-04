@@ -28,6 +28,7 @@ http-request ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\
 ^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext _ reject-200
 (^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+) $1$2$3 302
 ^https:\/\/api\.locketcamera\.com\/generateFilteredImage 'https://camtu-photobooth.nlctu9305.workers.dev/generateFilteredImage' 307
+^https:\/\/api\.locketcamera\.com\/generateCaption 'https://camtu-photobooth.nlctu9305.workers.dev/generateCaption' 307
 ^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/pendragon - reject-dict
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:ads\/|ad-logic\/|[^?#]*\/ad-on-app-open|premium-marketing\/upsellOffer) - reject
 
